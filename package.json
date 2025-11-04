@@ -1,5 +1,6 @@
 {
   "name": "ai-resume-analyzer",
+  "homepage": "https://McduckX.github.io/ai-resume-analyzer/",
   "private": true,
   "type": "module",
   "scripts": {
@@ -7,18 +8,22 @@
     "dev": "react-router dev",
     "start": "react-router-serve ./build/server/index.js",
     "typecheck": "react-router typegen && tsc",
-    "test": "vitest"
+    "test": "vitest",
+    "postbuild": "node scripts/copy-404.mjs",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d build/client"
   },
   "dependencies": {
     "@react-router/node": "^7.9.2",
     "@react-router/serve": "^7.9.2",
     "clsx": "^2.1.1",
+    "gh-pages": "^6.3.0",
     "isbot": "^5.1.31",
     "pdfjs-dist": "^5.4.296",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-router": "^7.9.2",
     "react-dropzone": "^14.2.3",
+    "react-router": "^7.9.2",
     "tailwind-merge": "^3.3.1",
     "zustand": "^5.0.8"
   },

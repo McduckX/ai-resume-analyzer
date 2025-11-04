@@ -1,3 +1,5 @@
+import { asset } from "~/lib/utils";
+
 export interface PdfConversionResult {
     imageUrl: string;
     file: File | null;
@@ -29,12 +31,12 @@ async function loadPdfJs(): Promise<any> {
                 lib.GlobalWorkerOptions.workerSrc = workerSrc;
             } else {
                 // Fallback to public path (ensure public/pdf.worker.min.mjs matches package version)
-                lib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+                lib.GlobalWorkerOptions.workerSrc = asset("pdf.worker.min.mjs");
             }
         } catch (e) {
             // Fallback to public path; also console.warn for visibility
             try {
-                lib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+                lib.GlobalWorkerOptions.workerSrc = asset("pdf.worker.min.mjs");
             } catch {}
             console.warn("pdf2img: Failed to load worker via bundler, falling back to public path.", e);
         }

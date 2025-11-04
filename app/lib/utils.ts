@@ -19,3 +19,11 @@ export function formatSize(bytes: number): string {
 }
 
 export const generateUUID = () => crypto.randomUUID();
+
+// Prefix an asset path with the app base URL (works on GitHub Pages subpaths)
+export function asset(path: string): string {
+    const base: string = (import.meta as any)?.env?.BASE_URL ?? '/';
+    const cleanBase = base.endsWith('/') ? base : base + '/';
+    const cleanPath = path.replace(/^\/+/, '');
+    return cleanBase + cleanPath;
+}

@@ -4,6 +4,7 @@ import ResumeCard from "~/components/ResumeCard";
 import {usePuterStore} from "~/lib/puter";
 import {Link, useNavigate} from "react-router";
 import {useEffect, useState} from "react";
+import { asset } from "~/lib/utils";
 
 export function meta({}: Route.MetaArgs) {
     return [
@@ -54,7 +55,7 @@ export default function Home() {
         }
     };
 
-    return <main className="bg-[url('/images/bg-main.svg')] bg-cover">
+    return <main className="bg-cover" style={{ backgroundImage: `url(${asset('images/bg-main.svg')})` }}>
         <Navbar />
 
         <section className="main-section">
@@ -77,7 +78,7 @@ export default function Home() {
             </div>
             {loadingResumes && (
                 <div className="flex flex-col items-center justify-center">
-                    <img src="/images/resume-scan-2.gif" className="w-[200px]" />
+                    <img src={asset('images/resume-scan-2.gif')} className="w-[200px]" />
                 </div>
             )}
 
