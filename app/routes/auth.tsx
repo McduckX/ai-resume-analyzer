@@ -1,5 +1,5 @@
 import {usePuterStore} from "~/lib/puter";
-import {useEffect} from "react";
+import {useEffect, useMemo} from "react";
 import {useLocation, useNavigate} from "react-router";
 
 export const meta = () => ([
@@ -10,8 +10,12 @@ export const meta = () => ([
 const Auth = () => {
     const { isLoading, auth } = usePuterStore();
     const location = useLocation();
-    const next = location.search.split('next=')[1];
     const navigate = useNavigate();
+    const next = useMemo(() => {
+        const qs = new URLSearchParams(location.search);
+        const raw = qs.get('next') || '/';
+        try { return decodeURIComponent(raw); } catch { return raw; }
+    }, [location.search]);
 
     useEffect(() => {
         if(auth.isAuthenticated) navigate(next);

@@ -7,13 +7,13 @@ import {useEffect, useState} from "react";
 
 export function meta({}: Route.MetaArgs) {
     return [
-        { title: "Resumind" },
+        { title: "Resume Analyzer" },
         { name: "description", content: "Smart feedback for your dream job!" },
     ];
 }
 
 export default function Home() {
-    const { auth, kv } = usePuterStore();
+    const { auth, kv, fs } = usePuterStore();
     const navigate = useNavigate();
     const [resumes, setResumes] = useState<Resume[]>([]);
     const [loadingResumes, setLoadingResumes] = useState(false);
@@ -22,34 +22,58 @@ export default function Home() {
         if(!auth.isAuthenticated) navigate('/auth?next=/');
     }, [auth.isAuthenticated])
 
+    const loadResumes = async () => {
+        setLoadingResumes(true);
+        const list = (await kv.list('resume:*', true)) as KVItem[];
+        const parsedResumes = list?.map((resume) => (
+            JSON.parse(resume.value) as Resume
+        ))
+        setResumes(parsedResumes || []);
+        setLoadingResumes(false);
+    };
+
     useEffect(() => {
-        const loadResumes = async () => {
-            setLoadingResumes(true);
-
-            const resumes = (await kv.list('resume:*', true)) as KVItem[];
-
-            const parsedResumes = resumes?.map((resume) => (
-                JSON.parse(resume.value) as Resume
-            ))
-
-            setResumes(parsedResumes || []);
-            setLoadingResumes(false);
-        }
-
         loadResumes()
     }, []);
+
+    const handleClearAll = async () => {
+        if (!window.confirm('Clear all saved resumes and files? This cannot be undone.')) return;
+        setLoadingResumes(true);
+        try {
+            // Delete all files in app storage
+            try {
+                const files = await fs.readDir('./');
+                for (const f of (files || [])) {
+                    try { await fs.delete(f.path); } catch (e) { console.warn('clear: delete file failed', f.path, e); }
+                }
+            } catch (e) { console.warn('clear: readDir failed', e); }
+            // Flush KV
+            try { await kv.flush(); } catch (e) { console.warn('clear: kv.flush failed', e); }
+        } finally {
+            await loadResumes();
+        }
+    };
 
     return <main className="bg-[url('/images/bg-main.svg')] bg-cover">
         <Navbar />
 
         <section className="main-section">
             <div className="page-heading py-16">
-                <h1>Track Your Applications & Resume Ratings</h1>
-                {!loadingResumes && resumes?.length === 0 ? (
-                    <h2>No resumes found. Upload your first resume to get feedback.</h2>
-                ): (
-                    <h2>Review your submissions and check AI-powered feedback.</h2>
-                )}
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                    <div>
+                        <h1>Track Your Applications & Resume Ratings</h1>
+                        {!loadingResumes && resumes?.length === 0 ? (
+                            <h2>No resumes found. Upload your first resume to get feedback.</h2>
+                        ): (
+                            <h2>Review your submissions and check AI-powered feedback.</h2>
+                        )}
+                    </div>
+                    {!loadingResumes && resumes.length > 0 && (
+                        <button className="primary-button" onClick={handleClearAll}>
+                            Clear All Resumes
+                        </button>
+                    )}
+                </div>
             </div>
             {loadingResumes && (
                 <div className="flex flex-col items-center justify-center">

@@ -9,10 +9,14 @@ const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath }
 
     useEffect(() => {
         const loadResume = async () => {
-            const blob = await fs.read(imagePath);
-            if(!blob) return;
-            let url = URL.createObjectURL(blob);
-            setResumeUrl(url);
+            try {
+                const blob = await fs.read(imagePath);
+                if(!blob) return;
+                let url = URL.createObjectURL(blob);
+                setResumeUrl(url);
+            } catch (e) {
+                console.warn('resumecard: failed to read image', imagePath, e);
+            }
         }
 
         loadResume();
@@ -27,7 +31,7 @@ const ResumeCard = ({ resume: { id, companyName, jobTitle, feedback, imagePath }
                     {!companyName && !jobTitle && <h2 className="!text-black font-bold">Resume</h2>}
                 </div>
                 <div className="flex-shrink-0">
-                    <ScoreCircle score={feedback.overallScore} />
+                    <ScoreCircle score={feedback?.ATS?.score ?? feedback.overallScore} />
                 </div>
             </div>
             {resumeUrl && (

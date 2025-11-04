@@ -334,6 +334,10 @@ export const usePuterStore = create<PuterStore>((set, get) => {
             return;
         }
 
+        // Specify a default model to avoid "no fallback model available" errors.
+        // If your Puter account has a different model available, change it here.
+        const options: PuterChatOptions = { model: "gpt-4o-mini", temperature: 0.2 };
+
         return puter.ai.chat(
             [
                 {
@@ -350,7 +354,9 @@ export const usePuterStore = create<PuterStore>((set, get) => {
                     ],
                 },
             ],
-            { model: "claude-3-7-sonnet" }
+            undefined,
+            undefined,
+            options as any
         ) as Promise<AIResponse | undefined>;
     };
 
